@@ -10335,6 +10335,23 @@ function getStudentEnrollmentDraft() {
         studentEnrollmentDraft
     );
 }
+
+function getTodayLocalDate() {
+    const today = new Date();
+
+    const year = today.getFullYear();
+
+    const month = String(
+        today.getMonth() + 1
+    ).padStart(2, '0');
+
+    const day = String(
+        today.getDate()
+    ).padStart(2, '0');
+
+    return `${year}-${month}-${day}`;
+}
+
 function studentEnrollmentDraftHas(
     group,
     subGroup
@@ -25771,17 +25788,37 @@ function loadAttendanceDates() {
             clase
         );
 
-    fechas.forEach(fecha => {
+fechas.forEach(fecha => {
+    fechaSelect.innerHTML += `
+        <option value="${fecha}">
+            ${fecha}
+        </option>
+    `;
+});
 
-        fechaSelect.innerHTML += `
+// ======================================
+// SELECCIONAR FECHA ACTUAL SI EXISTE
+// ======================================
 
-            <option value="${fecha}">
-                ${fecha}
-            </option>
+const hoy = new Date();
 
-        `;
+const fechaActual =
+    String(hoy.getDate()).padStart(2, '0') +
+    '/' +
+    String(hoy.getMonth() + 1).padStart(2, '0') +
+    '/' +
+    hoy.getFullYear();
 
-    });
+if (fechas.includes(fechaActual)) {
+
+    fechaSelect.value = fechaActual;
+
+} else if (fechas.length > 0) {
+
+    fechaSelect.value = fechas[0];
+
+}
+
 const primeraFecha =
     fechaSelect.value;
 
