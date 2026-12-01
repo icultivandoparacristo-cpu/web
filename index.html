@@ -6205,7 +6205,9 @@ button.auth-submit:hover {
             <option value="executive">
                 📈 Reporte Ejecutivo Diario
             </option>
-            
+            <option value="multipleSubGroups">
+                👥 Estudiantes en múltiples subgrupos
+            </option>
             <option value="finance">
                 💰 Finanzas
             </option>
@@ -13096,7 +13098,181 @@ resultsContainer.innerHTML = `
 `;
 
 }
+function getMultiSubGroupStats() {
 
+    const activeStudents =
+        students.filter(
+            student => student.estado === 'Activo'
+        );
+
+    const multipleStudents =
+        activeStudents.filter(
+            student =>
+                getStudentEnrollments(student).length > 1
+        );
+
+    return {
+        totalStudents: activeStudents.length,
+        singleSubGroup:
+            activeStudents.length -
+            multipleStudents.length,
+        multipleSubGroups:
+            multipleStudents.length
+    };
+}
+function getStudentsWithMultipleSubGroups() {
+
+    return students
+        .filter(
+            student => student.estado === 'Activo'
+        )
+        .map(student => {
+
+            const enrollments =
+                getStudentEnrollments(student);
+
+            return {
+                student,
+                enrollments,
+                totalSubGroups:
+                    enrollments.length
+            };
+
+        })
+        .filter(
+            item =>
+                item.totalSubGroups > 1
+        )
+        .sort(
+            (a, b) =>
+                b.totalSubGroups -
+                a.totalSubGroups
+        );
+}
+function generateMultiSubGroupReport() {
+
+    const summaryContainer =
+        document.getElementById(
+            'reportSummaryContainer'
+        );
+
+    const resultsContainer =
+        document.getElementById(
+            'reportResultsContainer'
+        );
+
+    const stats =
+        getMultiSubGroupStats();
+
+    const reportData =
+        getStudentsWithMultipleSubGroups();
+
+    summaryContainer.style.display =
+        'block';
+
+    resultsContainer.style.display =
+        'block';
+
+    summaryContainer.innerHTML = `
+        <div class="session-report-summary">
+
+            <div>
+                👥<br>
+                <strong>
+                    ${stats.totalStudents}
+                </strong><br>
+                Activos
+            </div>
+
+            <div>
+                📚<br>
+                <strong>
+                    ${stats.singleSubGroup}
+                </strong><br>
+                Un subgrupo
+            </div>
+
+            <div>
+                🔄<br>
+                <strong>
+                    ${stats.multipleSubGroups}
+                </strong><br>
+                Múltiples subgrupos
+            </div>
+
+        </div>
+    `;
+
+    resultsContainer.innerHTML = `
+        <h3>
+            👥 Estudiantes en múltiples subgrupos
+        </h3>
+
+        <div class="table-container">
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Estudiante</th>
+                        <th>Cantidad</th>
+                        <th>Inscripciones</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    ${
+                        reportData.length
+                        ? reportData.map(item => `
+
+                        <tr>
+
+                            <td>
+                                ${item.student.nombre}
+                                ${item.student.apellido}
+                            </td>
+
+                            <td>
+                                ${item.totalSubGroups}
+                            </td>
+
+                            <td>
+                                ${
+                                    item.enrollments
+                                    .map(
+                                        e =>
+                                        `
+                                        <div>
+                                            👥 ${e.grupo}
+                                            →
+                                            📚 ${e.subgrupo}
+                                        </div>
+                                        `
+                                    )
+                                    .join('')
+                                }
+                            </td>
+
+                        </tr>
+
+                        `).join('')
+                        : `
+                        <tr>
+                            <td colspan="3">
+                                No existen estudiantes
+                                inscritos en más de un
+                                subgrupo.
+                            </td>
+                        </tr>
+                        `
+                    }
+
+                </tbody>
+
+            </table>
+        </div>
+    `;
+}
   function generateAttendanceReport() {
     // ==========================================
     // FILTROS
@@ -15770,7 +15946,18 @@ else if (type === 'participants') {
         </div>
     `;
 }
+else if (type === 'multipleSubGroups') {
 
+    container.innerHTML = `
+        <div class="filtro-grupo">
+            <button
+                class="btn-save"
+                onclick="generateMultiSubGroupReport()">
+                👥 Generar Reporte
+            </button>
+        </div>
+    `;
+}
 
 // =====================================================
 // REPORTE DE FINANZAS
